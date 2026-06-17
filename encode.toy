@@ -1,0 +1,38 @@
+10: 7901    R[9] <- 0001 loads 1 (/true/odd)
+11: 7AFF    R[A] <- 00FF loads 0xFF for StdOut
+
+main loop that reads input bits
+12: 81FF    R[1] <- M[FF] reads first bit from StdIn
+13: 1819    R[8] <- R[1] + R[9]
+14: C830    if (R[8] == 0) PC <- 30 jumps to 30
+15: 82FF    R[2] <- M[FF] reads m2 from StdIn
+16: 83FF    R[3] <- M[FF] m3
+17: 84FF    R[4] <- M[FF] m4
+
+p1 = m1 XOR m2 XOR m4
+18: 4512    R[5] <- R[1] ^ R[2]
+19: 4554    R[5] <- R[5] ^ R[4]
+
+p2 = m1 XOR m3 XOR m4
+1A: 4613    R[6] <- R[1] ^ R[3]
+1B: 4664    R[6] <- R[6] ^ R[4]
+
+p3 = m2 XOR m3 XOR m4
+1C: 4723    R[7] <- R[2] ^ R[3]
+1D: 4774    R[7] <- R[7] ^ R[4]
+
+outputs messages and parities
+1E: 91FF    M[FF] <- R[1] m1 => StdOut
+1F: 92FF    M[FF] <- R[2] m2 => StdOut
+20: 93FF    M[FF] <- R[3] m3 => StdOut
+21: 94FF    M[FF] <- R[4] m4 => StdOut
+22: 95FF    M[FF] <- R[5] p1 => StdOut
+23: 96FF    M[FF] <- R[6] p2 => StdOut
+24: 97FF    M[FF] <- R[7] p3 => StdOut
+
+loops to read next sequence(s)
+25: F012    PC <- 12 jumps to 12
+
+treats FFFF cases
+30: B10A    M[R[A]] <- R[1] FFFF => StdOut
+31: 0000    halt

@@ -1,0 +1,75 @@
+10: 7C01   R[C] <- 0001 will flip and check FFFF
+11: 7D02   R[D] <- 0002 will check pairs
+12: 7E03   R[E] <- 0003 will check all three
+
+main loop that reads input bits
+13: 81FF    R[1] <- M[FF] reads m1 from StdIn
+14: 181C    R[8] <- R[1] + R[C] checks if FFFF
+15: C856    if (R[8] == 0) PC <- 56 jumps to 56
+16: 82FF    R[2] <- M[FF] reads m2 from StdIn
+17: 83FF    R[3] <- M[FF] m3
+18: 84FF    R[4] <- M[FF] m4
+19: 85FF    R[5] <- M[FF] p1
+1A: 86FF    R[6] <- M[FF] p2
+1B: 87FF    R[7] <- M[FF] p3
+
+checks parity p1 ^ m1 ^ m2 ^ m4
+1C: 4851    R[8] <- R[5] ^ R[1]
+1D: 4882    R[8] <- R[8] ^ R[2]
+1E: 4884    R[8] <- R[8] ^ R[4]
+
+checks parity p2 ^ m1 ^ m3 ^ m4
+1F: 4961    R[9] <- R[6] ^ R[1]
+20: 4993    R[9] <- R[9] ^ R[3]
+21: 4994    R[9] <- R[9] ^ R[4]
+
+checks parity p3 ^ m2 ^ m3 ^ m4
+22: 4A72    R[A] <- R[7] ^ R[2]
+23: 4AA3    R[A] <- R[A] ^ R[3]
+24: 4AA4    R[A] <- R[A] ^ R[4]
+
+sums results above
+25: 1B89    R[B] <- R[8] + R[9]
+26: 1BBA    R[B] <- R[B] + R[A]
+
+checks if all failed (sum == 3) => flips m4
+27: 2BBE    R[B] <- R[B] - R[E]
+28: CB3C    if (R[B] == 0) PC <- 3C
+
+checks if m1 flips
+29: 1B89    R[B] <- R[8] + R[9]
+2A: 2BBD    R[B] <- R[B] - R[D]
+2B: CB40    if (R[B] == 0) PC <- 40 flips m1
+
+checks if m2 flips
+2C: 1B8A    R[B] <- R[8] + R[A]
+2D: 2BBD    R[B] <- R[B] - R[D]
+2E: CB44    if (R[B] == 0) PC <- 44 flips m2
+
+checks if m3 flips
+2F: 1B9A    R[B] <- R[9] + R[A]
+30: 2BBD    R[B] <- R[B] - R[D]
+31: CB48    if (R[B] == 0) PC <- 48 flips m3
+
+outputs messages
+32: 91FF    M[FF] <- R[1] m1 => StdOut
+33: 92FF    M[FF] <- R[2] m2 => StdOut
+34: 93FF    M[FF] <- R[3] m3 => StdOut
+35: 94FF    M[FF] <- R[4] m4 => StdOut
+36: F013    PC <- 13 loops for remaining sequence(s)
+
+flips messages
+3C: 44C4    R[4] <- R[C] ^ R[4]
+3D: F032    PC <- 32 (jumps to outputs)
+40: 41C1    R[1] <- R[C] ^ R[1]
+41: F032    PC <- 32
+44: 42C2    R[2] <- R[C] ^ R[2]
+45: F032    PC <- 32
+48: 43C3    R[3] <- R[C] ^ R[3]
+49: F032    PC <- 32
+
+treats FFFF cases
+56: 7100    R[1] <- 0000
+57: 211C    R[1] <- R[1] - R[C]
+58: 91FF    M[FF] <- R[1] FFFF => StdOut
+59: 0000    halt

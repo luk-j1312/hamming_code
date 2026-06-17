@@ -1,0 +1,3 @@
+Manifest-Version: 1.0
+Created-By: Brian Tsang
+Main-Class: edu.princeton.toy.TMain
